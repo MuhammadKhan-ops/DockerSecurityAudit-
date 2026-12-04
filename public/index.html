@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CloudGuard AI — Container Security Auditing &amp; Self-Healing Platform</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              slatebg: "#090e17",
+              panel: "#111827",
+              panel2: "#0f172a",
+            },
+            fontFamily: {
+              sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+              mono: ["JetBrains Mono", "Cascadia Code", "Consolas", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slatebg/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 font-black text-slate-950 shadow-lg shadow-emerald-500/20">
+            CG
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-base font-bold tracking-tight text-white">CloudGuard AI</span>
+              <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                CIS v1.6.0
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Automated Container Security Auditing &amp; Self-Healing Platform</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="ai-status-pill" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/90 px-3 py-1 text-xs font-medium text-slate-300">
+            <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+            Checking Engine...
+          </span>
+          <nav class="flex rounded-lg border border-slate-800 bg-slate-900/80 p-1 text-xs font-medium">
+            <button data-tab="scanner" class="tab-btn rounded-md bg-emerald-500 px-3 py-1.5 font-semibold text-slate-950 transition">
+              Audit &amp; Self-Heal
+            </button>
+            <button data-tab="runtime" class="tab-btn rounded-md px-3 py-1.5 text-slate-300 hover:text-white transition">
+              Live Containers
+            </button>
+            <button data-tab="analytics" class="tab-btn rounded-md px-3 py-1.5 text-slate-300 hover:text-white transition">
+              Analytics &amp; History
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      <section class="project-hero">
+        <div class="project-hero-copy">
+          <span class="hero-eyebrow"><span class="status-orb"></span> CONTAINER SECURITY WORKSPACE</span>
+          <h1>Find risks. Fix them.<br /><span>Ship with confidence.</span></h1>
+          <p>Audit Docker configurations against CIS guidance, understand each finding, and generate a hardened version in one workflow.</p>
+        </div>
+        <div class="hero-flow" aria-label="Audit workflow">
+          <div class="hero-step"><span>01</span><strong>Inspect</strong><small>Dockerfile or Compose</small></div>
+          <div class="hero-flow-line" aria-hidden="true"></div>
+          <div class="hero-step"><span>02</span><strong>Understand</strong><small>Prioritized findings</small></div>
+          <div class="hero-flow-line" aria-hidden="true"></div>
+          <div class="hero-step"><span>03</span><strong>Harden</strong><small>Review the suggested fix</small></div>
+        </div>
+      </section>
+
+      <section id="backend-notice" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100" role="status">
+        <strong class="font-semibold text-amber-200">Frontend is online; backend is not connected.</strong>
+        GitHub Pages hosts static files only. Deploy the Node.js API and set
+        <code class="rounded bg-slate-950/60 px-1.5 py-0.5 font-mono text-xs">window.CLOUDGUARD_API_BASE_URL</code>
+        to its URL to enable audits, remediation, and history.
+      </section>
+
+      <!-- KPI Summary Strip -->
+      <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-medium text-slate-400">Total Audits Run</div>
+          <div id="kpi-total-scans" class="mt-1 text-2xl font-bold text-white">0</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-medium text-slate-400">Mean CIS Compliance</div>
+          <div id="kpi-avg-score" class="mt-1 text-2xl font-bold text-cyan-400">—</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-medium text-slate-400">Avg AI Score Uplift</div>
+          <div id="kpi-avg-uplift" class="mt-1 text-2xl font-bold text-emerald-400">—</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <div class="text-xs font-medium text-slate-400">Mean Scan Latency</div>
+          <div id="kpi-avg-latency" class="mt-1 text-2xl font-bold text-slate-200">—</div>
+        </div>
+      </section>
+
+      <!-- TAB 1: Static Audit & AI Self-Healing -->
+      <section id="tab-scanner" class="tab-panel space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- Left: Target Editor -->
+          <div class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/75 shadow-xl lg:col-span-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-5 py-3.5">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-white">Target Configuration</span>
+                <div class="flex rounded-lg border border-slate-700/80 bg-slate-950 p-0.5 text-xs">
+                  <button id="mode-dockerfile" type="button" class="mode-btn rounded-md bg-slate-800 px-2.5 py-1 font-semibold text-emerald-300">
+                    Dockerfile
+                  </button>
+                  <button id="mode-compose" type="button" class="mode-btn rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white">
+                    docker-compose.yml
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-load-sample" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-cyan-300 hover:bg-slate-800">
+                  Load Vulnerable Sample
+                </button>
+              </div>
+            </div>
+
+            <label id="upload-dropzone" class="upload-dropzone mx-5 mt-4" for="file-upload">
+              <input
+                id="file-upload"
+                type="file"
+                class="sr-only"
+                accept=".yml,.yaml,.dockerfile,.txt,Dockerfile,Dockerfile.*"
+                aria-describedby="upload-help"
+              />
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="upload-copy">
+                <strong>Drop a Dockerfile or Compose file here</strong>
+                <span id="upload-help">or <span class="upload-browse">browse files</span> · .yml, .yaml, Dockerfile · up to 1 MB</span>
+                <span id="upload-file-name" class="upload-file-name">No file selected</span>
+              </span>
+            </label>
+
+            <div class="px-5 pt-3">
+              <input
+                id="target-name"
+                type="text"
+                value="Dockerfile"
+                aria-label="Target file name"
+                class="w-full rounded-lg border border-slate-800 bg-slate-950/90 px-3 py-1.5 font-mono text-xs text-slate-300 focus:border-emerald-500 focus:outline-none"
+                placeholder="Target name (e.g. api/Dockerfile)"
+              />
+            </div>
+
+            <div class="p-5 pt-3 flex-1">
+              <textarea
+                id="code-editor"
+                spellcheck="false"
+                class="h-80 w-full resize-y rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-200 focus:border-emerald-500 focus:outline-none"
+                placeholder="Paste your Dockerfile or docker-compose.yml here..."
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-5 py-3.5">
+              <span id="scan-status" class="text-xs text-slate-400">Ready to audit against CIS v1.6.0</span>
+              <div class="flex items-center gap-2.5">
+                <button
+                  id="btn-scan"
+                  type="button"
+                  class="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:opacity-50 transition"
+                >
+                  Run CIS Audit
+                </button>
+                <button
+                  id="btn-remediate"
+                  type="button"
+                  class="rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-4 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-500/25 disabled:opacity-50 transition"
+                >
+                  AI Self-Heal
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Scan Findings & Score -->
+          <div class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/75 shadow-xl lg:col-span-6">
+            <div class="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+              <div>
+                <h2 class="text-sm font-semibold text-white">Security Audit Findings</h2>
+                <p id="audit-meta" class="text-xs text-slate-400">Run a scan to evaluate CIS compliance</p>
+              </div>
+              <div id="score-badge-wrap" class="hidden items-center gap-3">
+                <div class="text-right">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-400">CIS Score</div>
+                  <div id="audit-score" class="text-2xl font-black text-white">0/100</div>
+                </div>
+                <div id="audit-grade" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-lg font-black text-white">
+                  F
+                </div>
+              </div>
+            </div>
+
+            <!-- Severity pills -->
+            <div id="severity-strip" class="hidden grid-cols-4 gap-2 border-b border-slate-800/80 bg-slate-950/50 px-5 py-3 text-center text-xs">
+              <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 py-1.5">
+                <span class="block text-[10px] font-semibold uppercase text-rose-300">Critical</span>
+                <span id="sev-critical" class="text-base font-bold text-rose-200">0</span>
+              </div>
+              <div class="rounded-lg border border-orange-500/30 bg-orange-500/10 py-1.5">
+                <span class="block text-[10px] font-semibold uppercase text-orange-300">High</span>
+                <span id="sev-high" class="text-base font-bold text-orange-200">0</span>
+              </div>
+              <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 py-1.5">
+                <span class="block text-[10px] font-semibold uppercase text-amber-300">Medium</span>
+                <span id="sev-medium" class="text-base font-bold text-amber-200">0</span>
+              </div>
+              <div class="rounded-lg border border-sky-500/30 bg-sky-500/10 py-1.5">
+                <span class="block text-[10px] font-semibold uppercase text-sky-300">Low</span>
+                <span id="sev-low" class="text-base font-bold text-sky-200">0</span>
+              </div>
+            </div>
+
+            <div id="findings-list" class="max-h-[420px] flex-1 space-y-3 overflow-y-auto p-5">
+              <div class="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 text-center p-6">
+                <p class="text-sm font-medium text-slate-300">No active scan results</p>
+                <p class="mt-1 text-xs text-slate-500">
+                  Load a vulnerable sample or paste your own container manifest, then click <strong>Run CIS Audit</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side AI Self-Healing Diff Panel -->
+        <div id="remediation-panel" class="hidden rounded-2xl border border-slate-800 bg-slate-900/80 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 px-5 py-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="text-base font-bold text-white">AI Self-Healing &amp; Side-by-Side Hardening Diff</h2>
+              <span id="remediation-engine-badge" class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">
+                engine
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs">
+                <span class="text-slate-400">Before:</span>
+                <span id="diff-before-score" class="font-bold text-rose-400">0</span>
+                <span class="text-slate-500">→</span>
+                <span class="text-slate-400">After:</span>
+                <span id="diff-after-score" class="font-bold text-emerald-400">100</span>
+                <span id="diff-uplift-badge" class="rounded-md bg-emerald-500/20 px-1.5 py-0.5 font-bold text-emerald-300">+0</span>
+              </div>
+              <button id="btn-copy-fixed" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+                Copy Fixed Code
+              </button>
+              <button id="btn-download-fixed" type="button" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+                Download Hardened File
+              </button>
+            </div>
+          </div>
+
+          <div class="border-b border-slate-800 bg-slate-950/60 px-5 py-3">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Remediation Summary</div>
+            <ul id="remediation-explanations" class="grid grid-cols-1 gap-1.5 text-xs text-slate-300 md:grid-cols-2"></ul>
+          </div>
+
+          <div class="grid grid-cols-1 divide-y divide-slate-800 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div class="p-4">
+              <div class="mb-2 flex items-center justify-between text-xs">
+                <span class="font-semibold text-rose-300">Original Vulnerable Manifest</span>
+                <span class="font-mono text-[11px] text-slate-500">Before Hardening</span>
+              </div>
+              <div id="diff-left" class="max-h-96 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs leading-6"></div>
+            </div>
+            <div class="p-4">
+              <div class="mb-2 flex items-center justify-between text-xs">
+                <span class="font-semibold text-emerald-300">Hardened CIS-Compliant Manifest</span>
+                <span class="font-mono text-[11px] text-slate-500">After Self-Healing</span>
+              </div>
+              <div id="diff-right" class="max-h-96 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs leading-6"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Live Docker Runtime Scanner -->
+      <section id="tab-runtime" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+          <div>
+            <h2 class="text-base font-bold text-white">Live Local Docker Container Runtime Audit</h2>
+            <p class="mt-0.5 text-xs text-slate-400">
+              Inspects running containers via <code class="text-cyan-300">dockerode</code> against CIS Docker Benchmark v1.6.0 Section 5 runtime controls.
+            </p>
+          </div>
+          <button id="btn-scan-containers" type="button" class="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition">
+            Scan Running Containers
+          </button>
+        </div>
+
+        <div id="runtime-results" class="rounded-2xl border border-slate-800 bg-slate-900/75 p-6">
+          <p class="text-sm text-slate-400">Click <strong>Scan Running Containers</strong> to query the local Docker daemon.</p>
+        </div>
+      </section>
+
+      <!-- TAB 3: Analytics & Research Export -->
+      <section id="tab-analytics" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+            <h3 class="text-sm font-semibold text-white">Vulnerability Severity Distribution</h3>
+            <p class="text-xs text-slate-400 mb-4">Cumulative findings across all persisted audits</p>
+            <div class="relative h-64">
+              <canvas id="severityChart"></canvas>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+            <h3 class="text-sm font-semibold text-white">Compliance Score Uplift (Before vs. After AI Remediation)</h3>
+            <p class="text-xs text-slate-400 mb-4">Recent scans and self-healing benchmark improvements</p>
+            <div class="relative h-64">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-5 py-4">
+            <div>
+              <h3 class="text-sm font-semibold text-white">Persisted Audit &amp; Remediation History</h3>
+              <p class="text-xs text-slate-400">Stored locally in <code class="text-slate-300">data/scans.json</code> for reproducible evaluation</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a data-api-path="history/export?format=json" href="./api/history/export?format=json" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+                Export Report (JSON)
+              </a>
+              <a data-api-path="history/export?format=csv" href="./api/history/export?format=csv" class="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/25">
+                Export Benchmark CSV
+              </a>
+              <button id="btn-clear-history" type="button" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20">
+                Clear History
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th class="px-4 py-3">Timestamp</th>
+                  <th class="px-4 py-3">Target</th>
+                  <th class="px-4 py-3">Type</th>
+                  <th class="px-4 py-3">Before</th>
+                  <th class="px-4 py-3">After AI</th>
+                  <th class="px-4 py-3">Findings</th>
+                  <th class="px-4 py-3">Latency</th>
+                  <th class="px-4 py-3">Engine</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-slate-800/70 text-slate-300"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>window.CLOUDGUARD_API_BASE_URL = window.CLOUDGUARD_API_BASE_URL || "";</script>
+    <script src="./app.js"></script>
+  </body>
+</html>

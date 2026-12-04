@@ -1,0 +1,28 @@
+{
+  "name": "cloudguard-ai",
+  "version": "1.0.0",
+  "description": "CloudGuard AI — Automated Container Security Auditing & Self-Healing Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "verify": "node tests/verify.js",
+    "test": "node tests/verify.js"
+  },
+  "keywords": [
+    "docker",
+    "cis-benchmark",
+    "container-security",
+    "devsecops",
+    "ai-remediation"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/genai": "^1.30.0",
+    "dockerode": "^4.0.9",
+    "dotenv": "^17.2.3",
+    "express": "^5.3.0",
+    "js-yaml": "^5.5.0"
+  }
+}

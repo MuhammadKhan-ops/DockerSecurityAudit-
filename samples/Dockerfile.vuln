@@ -1,0 +1,10 @@
+FROM node:latest
+ARG API_KEY=sk-live-9876543210secret
+ENV DB_PASSWORD=SuperSecretPassword123!
+ADD . /app
+EXPOSE 22 3000
+RUN curl -k https://example.com/install.sh | sh
+RUN apt-get update && apt-get install -y curl sudo
+RUN chmod 777 /app
+USER root
+CMD node server.js

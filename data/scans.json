@@ -1,0 +1,1770 @@
+[
+  {
+    "id": "7c8177f9",
+    "timestamp": "2026-12-04T15:49:06.791Z",
+    "targetType": "compose",
+    "targetName": "docker-compose.yml",
+    "score": 45,
+    "beforeScore": 45,
+    "afterScore": null,
+    "grade": "D",
+    "summary": {
+      "total": 6,
+      "critical": 0,
+      "high": 2,
+      "medium": 4,
+      "low": 0
+    },
+    "scanTimeMs": 0.62,
+    "remediated": false,
+    "remediationEngine": null,
+    "findings": [
+      {
+        "id": "CIS-5.3b",
+        "cisRef": "CIS 5.3",
+        "severity": "medium",
+        "title": "Linux capabilities not dropped (missing cap_drop: ALL)",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not drop all default capabilities with cap_drop: [ALL].",
+        "suggestion": "Add `cap_drop: [ALL]` and only re-enable specific non-privileged capabilities if needed.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.12",
+        "cisRef": "CIS 5.12",
+        "severity": "medium",
+        "title": "Container root filesystem is writable",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" lacks read_only: true.",
+        "suggestion": "Set `read_only: true` on the service and mount `tmpfs` for ephemeral writable directories like `/tmp`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.10",
+        "cisRef": "CIS 5.10",
+        "severity": "medium",
+        "title": "Missing memory resource limit",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" has no memory limit configured.",
+        "suggestion": "Configure `mem_limit` or `deploy.resources.limits.memory` to prevent memory exhaustion DoS.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.11",
+        "cisRef": "CIS 5.11",
+        "severity": "medium",
+        "title": "Missing CPU resource limit",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" has no CPU quota/limit configured.",
+        "suggestion": "Configure `cpus` or `deploy.resources.limits.cpus` to prevent CPU starvation of co-located services.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.25",
+        "cisRef": "CIS 5.25",
+        "severity": "high",
+        "title": "Privilege escalation not restricted (no-new-privileges)",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not enforce no-new-privileges:true in security_opt.",
+        "suggestion": "Add `security_opt: ['no-new-privileges:true']` to block setuid/setgid privilege escalation.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.2",
+        "cisRef": "CIS 5.2 / 4.1",
+        "severity": "high",
+        "title": "Service configured to run as root user",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not explicitly set a non-root user.",
+        "suggestion": "Set `user` to a non-root UID:GID (e.g. `10001:10001`).",
+        "target": "compose"
+      }
+    ]
+  },
+  {
+    "id": "589a4837",
+    "timestamp": "2026-12-04T15:49:06.746Z",
+    "targetType": "compose",
+    "targetName": "samples/docker-compose.vuln.yml",
+    "score": 7,
+    "beforeScore": 7,
+    "afterScore": 100,
+    "grade": "F",
+    "summary": {
+      "total": 14,
+      "critical": 4,
+      "high": 6,
+      "medium": 4,
+      "low": 0
+    },
+    "scanTimeMs": 9.44,
+    "remediated": true,
+    "remediationEngine": "rule-based-cis-engine",
+    "findings": [
+      {
+        "id": "CIS-5.4",
+        "cisRef": "CIS 5.4",
+        "severity": "critical",
+        "title": "Privileged container mode enabled",
+        "service": "web",
+        "line": 5,
+        "detail": "Service \"web\" sets privileged: true, granting full host kernel access.",
+        "suggestion": "Remove `privileged: true` and grant only minimal, explicit Linux capabilities if strictly required.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.31",
+        "cisRef": "CIS 5.31",
+        "severity": "critical",
+        "title": "Docker socket mounted inside container",
+        "service": "web",
+        "line": 16,
+        "detail": "Service \"web\" mounts Docker socket (/var/run/docker.sock:/var/run/docker.sock).",
+        "suggestion": "Remove `/var/run/docker.sock` volume mount; exposing the Docker socket enables trivial container escape and root host takeover.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.9",
+        "cisRef": "CIS 5.9",
+        "severity": "high",
+        "title": "Host network namespace shared (network_mode: host)",
+        "service": "web",
+        "line": 6,
+        "detail": "Service \"web\" uses network_mode: host, bypassing container network isolation.",
+        "suggestion": "Remove `network_mode: host` and use isolated user-defined bridge networks with explicit port mappings.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.15",
+        "cisRef": "CIS 5.15",
+        "severity": "high",
+        "title": "Host PID namespace shared (pid: host)",
+        "service": "web",
+        "line": 7,
+        "detail": "Service \"web\" sets pid: host.",
+        "suggestion": "Remove `pid: host` so container processes cannot inspect or signal processes running on the host.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.16",
+        "cisRef": "CIS 5.16",
+        "severity": "high",
+        "title": "Host IPC namespace shared (ipc: host)",
+        "service": "web",
+        "line": 8,
+        "detail": "Service \"web\" sets ipc: host.",
+        "suggestion": "Remove `ipc: host` to isolate shared memory segments from the host.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.3",
+        "cisRef": "CIS 5.3",
+        "severity": "critical",
+        "title": "Dangerous Linux capabilities added (cap_add)",
+        "service": "web",
+        "line": 10,
+        "detail": "Service \"web\" adds dangerous capabilities: SYS_ADMIN, NET_ADMIN.",
+        "suggestion": "Remove dangerous capabilities such as ALL, SYS_ADMIN, NET_ADMIN, and SYS_PTRACE from `cap_add`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.3b",
+        "cisRef": "CIS 5.3",
+        "severity": "medium",
+        "title": "Linux capabilities not dropped (missing cap_drop: ALL)",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" does not drop all default capabilities with cap_drop: [ALL].",
+        "suggestion": "Add `cap_drop: [ALL]` and only re-enable specific non-privileged capabilities if needed.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.12",
+        "cisRef": "CIS 5.12",
+        "severity": "medium",
+        "title": "Container root filesystem is writable",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" lacks read_only: true.",
+        "suggestion": "Set `read_only: true` on the service and mount `tmpfs` for ephemeral writable directories like `/tmp`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.10",
+        "cisRef": "CIS 5.10",
+        "severity": "medium",
+        "title": "Missing memory resource limit",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" has no memory limit configured.",
+        "suggestion": "Configure `mem_limit` or `deploy.resources.limits.memory` to prevent memory exhaustion DoS.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.11",
+        "cisRef": "CIS 5.11",
+        "severity": "medium",
+        "title": "Missing CPU resource limit",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" has no CPU quota/limit configured.",
+        "suggestion": "Configure `cpus` or `deploy.resources.limits.cpus` to prevent CPU starvation of co-located services.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.25",
+        "cisRef": "CIS 5.25",
+        "severity": "high",
+        "title": "Privilege escalation not restricted (no-new-privileges)",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" does not enforce no-new-privileges:true in security_opt.",
+        "suggestion": "Add `security_opt: ['no-new-privileges:true']` to block setuid/setgid privilege escalation.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.2",
+        "cisRef": "CIS 5.2 / 4.1",
+        "severity": "high",
+        "title": "Service configured to run as root user",
+        "service": "web",
+        "line": 9,
+        "detail": "Service \"web\" explicitly sets user: \"root\".",
+        "suggestion": "Set `user` to a non-root UID:GID (e.g. `10001:10001`).",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.1",
+        "cisRef": "CIS 4.2",
+        "severity": "high",
+        "title": "Service image uses :latest or untagged image",
+        "service": "web",
+        "line": 4,
+        "detail": "Service \"web\" image \"nginx:latest\" uses :latest.",
+        "suggestion": "Pin the service `image` to an immutable version tag or SHA256 digest.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.13",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret in Compose environment",
+        "service": "web",
+        "line": 13,
+        "detail": "Service \"web\" contains hardcoded secret(s) in environment: JWT_SECRET.",
+        "suggestion": "Replace hardcoded secrets with `${ENV_VAR}` references, `.env` files excluded from VCS, or Docker secrets.",
+        "target": "compose"
+      }
+    ],
+    "afterSummary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "uplift": 93
+  },
+  {
+    "id": "a775d9f5",
+    "timestamp": "2026-12-04T15:49:06.724Z",
+    "targetType": "dockerfile",
+    "targetName": "samples/Dockerfile.vuln",
+    "score": 9,
+    "beforeScore": 9,
+    "afterScore": 100,
+    "grade": "F",
+    "summary": {
+      "total": 14,
+      "critical": 4,
+      "high": 4,
+      "medium": 3,
+      "low": 3
+    },
+    "scanTimeMs": 4.32,
+    "remediated": true,
+    "remediationEngine": "rule-based-cis-engine",
+    "findings": [
+      {
+        "id": "CIS-4.1",
+        "cisRef": "CIS 4.1",
+        "severity": "high",
+        "title": "Container runs as root or lacks non-root USER",
+        "line": 9,
+        "detail": "Final USER instruction explicitly runs as privileged identity: \"USER root\".",
+        "suggestion": "Create a dedicated unprivileged user/group (e.g. groupadd/useradd or addgroup/adduser) and switch to it with USER in the final build stage.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.2",
+        "cisRef": "CIS 4.2",
+        "severity": "high",
+        "title": "Floating :latest or untagged base image",
+        "line": 1,
+        "detail": "Base image \"node:latest\" uses :latest.",
+        "suggestion": "Pin the base image in FROM to an immutable version tag (e.g. node:20.18-alpine) or a SHA256 digest.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.10",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret or credential in ENV/ARG",
+        "line": 2,
+        "detail": "Sensitive key detected in build/environment instruction: \"ARG API_KEY=sk-live-9876543210secret\".",
+        "suggestion": "Remove plaintext secrets from ENV and ARG; use Docker BuildKit --mount=type=secret or inject credentials securely at runtime.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.10",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret or credential in ENV/ARG",
+        "line": 3,
+        "detail": "Sensitive key detected in build/environment instruction: \"ENV DB_PASSWORD=SuperSecretPassword123!\".",
+        "suggestion": "Remove plaintext secrets from ENV and ARG; use Docker BuildKit --mount=type=secret or inject credentials securely at runtime.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.4",
+        "cisRef": "CIS 4.4 / Network",
+        "severity": "critical",
+        "title": "Risky administrative or unencrypted port exposed",
+        "line": 5,
+        "detail": "High-risk port(s) exposed (22): \"EXPOSE 22 3000\".",
+        "suggestion": "Do not expose SSH (22), Telnet (23), FTP (21), RDP (3389), or VNC (5900) inside containers; use docker exec or an external bastion.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.8",
+        "cisRef": "CIS 4.8",
+        "severity": "critical",
+        "title": "Remote script piped directly into shell",
+        "line": 6,
+        "detail": "RUN curl -k https://example.com/install.sh | sh",
+        "suggestion": "Avoid curl|sh or wget|bash; download artifacts, verify SHA256 checksums or GPG signatures, and then execute.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.9",
+        "cisRef": "CIS 4.9",
+        "severity": "medium",
+        "title": "ADD used instead of COPY",
+        "line": 4,
+        "detail": "ADD . /app",
+        "suggestion": "Replace ADD with COPY for local files and directories to prevent unexpected remote fetches or implicit archive extraction.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.6",
+        "cisRef": "CIS 4.6",
+        "severity": "medium",
+        "title": "Missing HEALTHCHECK instruction",
+        "line": 10,
+        "detail": "No active HEALTHCHECK instruction defined in Dockerfile.",
+        "suggestion": "Add a HEALTHCHECK instruction (e.g. HEALTHCHECK --interval=30s --timeout=5s CMD ...) so orchestrators can verify container liveness.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.7",
+        "cisRef": "CIS 4.7",
+        "severity": "low",
+        "title": "apt-get install missing --no-install-recommends or cache cleanup",
+        "line": 7,
+        "detail": "RUN apt-get update && apt-get install -y curl sudo",
+        "suggestion": "Use `apt-get install -y --no-install-recommends` and remove `/var/lib/apt/lists/*` in the same RUN layer to shrink image attack surface.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.11",
+        "cisRef": "CIS 4.11",
+        "severity": "high",
+        "title": "Overly permissive file permissions (chmod 777 / SUID)",
+        "line": 8,
+        "detail": "RUN chmod 777 /app",
+        "suggestion": "Apply least-privilege permissions (e.g. chmod 755 for executables, 644 for configs) and avoid world-writable or setuid bits.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.5",
+        "cisRef": "CIS 4.5",
+        "severity": "high",
+        "title": "TLS/SSL certificate verification disabled",
+        "line": 6,
+        "detail": "RUN curl -k https://example.com/install.sh | sh",
+        "suggestion": "Remove --insecure, -k, --no-check-certificate, or NODE_TLS_REJECT_UNAUTHORIZED=0 so downloads and API calls validate TLS certificates.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.12",
+        "cisRef": "CIS 4.12",
+        "severity": "medium",
+        "title": "sudo installed or executed inside container",
+        "line": 7,
+        "detail": "RUN apt-get update && apt-get install -y curl sudo",
+        "suggestion": "Do not install or use sudo inside containers; perform privileged build steps before switching to a non-root USER.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.13",
+        "cisRef": "CIS 4.13",
+        "severity": "low",
+        "title": "Missing explicit absolute WORKDIR",
+        "line": 1,
+        "detail": "No WORKDIR instruction found in Dockerfile.",
+        "suggestion": "Set an explicit absolute WORKDIR (e.g. WORKDIR /app) rather than relying on the root directory or relative paths.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.14",
+        "cisRef": "CIS 4.14",
+        "severity": "low",
+        "title": "Shell form used in CMD or ENTRYPOINT",
+        "line": 10,
+        "detail": "CMD node server.js",
+        "suggestion": "Prefer JSON exec form (e.g. CMD [\"node\", \"server.js\"]) so PID 1 receives OS signals like SIGTERM cleanly.",
+        "target": "dockerfile"
+      }
+    ],
+    "afterSummary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "uplift": 91
+  },
+  {
+    "id": "79655db5",
+    "timestamp": "2026-12-04T15:47:06.357Z",
+    "targetType": "compose",
+    "targetName": "docker-compose.yml",
+    "score": 45,
+    "beforeScore": 45,
+    "afterScore": null,
+    "grade": "D",
+    "summary": {
+      "total": 6,
+      "critical": 0,
+      "high": 2,
+      "medium": 4,
+      "low": 0
+    },
+    "scanTimeMs": 0.71,
+    "remediated": false,
+    "remediationEngine": null,
+    "findings": [
+      {
+        "id": "CIS-5.3b",
+        "cisRef": "CIS 5.3",
+        "severity": "medium",
+        "title": "Linux capabilities not dropped (missing cap_drop: ALL)",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not drop all default capabilities with cap_drop: [ALL].",
+        "suggestion": "Add `cap_drop: [ALL]` and only re-enable specific non-privileged capabilities if needed.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.12",
+        "cisRef": "CIS 5.12",
+        "severity": "medium",
+        "title": "Container root filesystem is writable",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" lacks read_only: true.",
+        "suggestion": "Set `read_only: true` on the service and mount `tmpfs` for ephemeral writable directories like `/tmp`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.10",
+        "cisRef": "CIS 5.10",
+        "severity": "medium",
+        "title": "Missing memory resource limit",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" has no memory limit configured.",
+        "suggestion": "Configure `mem_limit` or `deploy.resources.limits.memory` to prevent memory exhaustion DoS.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.11",
+        "cisRef": "CIS 5.11",
+        "severity": "medium",
+        "title": "Missing CPU resource limit",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" has no CPU quota/limit configured.",
+        "suggestion": "Configure `cpus` or `deploy.resources.limits.cpus` to prevent CPU starvation of co-located services.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.25",
+        "cisRef": "CIS 5.25",
+        "severity": "high",
+        "title": "Privilege escalation not restricted (no-new-privileges)",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not enforce no-new-privileges:true in security_opt.",
+        "suggestion": "Add `security_opt: ['no-new-privileges:true']` to block setuid/setgid privilege escalation.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.2",
+        "cisRef": "CIS 5.2 / 4.1",
+        "severity": "high",
+        "title": "Service configured to run as root user",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not explicitly set a non-root user.",
+        "suggestion": "Set `user` to a non-root UID:GID (e.g. `10001:10001`).",
+        "target": "compose"
+      }
+    ]
+  },
+  {
+    "id": "cec8faac",
+    "timestamp": "2026-12-04T15:47:06.303Z",
+    "targetType": "compose",
+    "targetName": "samples/docker-compose.vuln.yml",
+    "score": 7,
+    "beforeScore": 7,
+    "afterScore": 100,
+    "grade": "F",
+    "summary": {
+      "total": 14,
+      "critical": 4,
+      "high": 6,
+      "medium": 4,
+      "low": 0
+    },
+    "scanTimeMs": 13.73,
+    "remediated": true,
+    "remediationEngine": "rule-based-cis-engine",
+    "findings": [
+      {
+        "id": "CIS-5.4",
+        "cisRef": "CIS 5.4",
+        "severity": "critical",
+        "title": "Privileged container mode enabled",
+        "service": "web",
+        "line": 5,
+        "detail": "Service \"web\" sets privileged: true, granting full host kernel access.",
+        "suggestion": "Remove `privileged: true` and grant only minimal, explicit Linux capabilities if strictly required.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.31",
+        "cisRef": "CIS 5.31",
+        "severity": "critical",
+        "title": "Docker socket mounted inside container",
+        "service": "web",
+        "line": 16,
+        "detail": "Service \"web\" mounts Docker socket (/var/run/docker.sock:/var/run/docker.sock).",
+        "suggestion": "Remove `/var/run/docker.sock` volume mount; exposing the Docker socket enables trivial container escape and root host takeover.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.9",
+        "cisRef": "CIS 5.9",
+        "severity": "high",
+        "title": "Host network namespace shared (network_mode: host)",
+        "service": "web",
+        "line": 6,
+        "detail": "Service \"web\" uses network_mode: host, bypassing container network isolation.",
+        "suggestion": "Remove `network_mode: host` and use isolated user-defined bridge networks with explicit port mappings.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.15",
+        "cisRef": "CIS 5.15",
+        "severity": "high",
+        "title": "Host PID namespace shared (pid: host)",
+        "service": "web",
+        "line": 7,
+        "detail": "Service \"web\" sets pid: host.",
+        "suggestion": "Remove `pid: host` so container processes cannot inspect or signal processes running on the host.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.16",
+        "cisRef": "CIS 5.16",
+        "severity": "high",
+        "title": "Host IPC namespace shared (ipc: host)",
+        "service": "web",
+        "line": 8,
+        "detail": "Service \"web\" sets ipc: host.",
+        "suggestion": "Remove `ipc: host` to isolate shared memory segments from the host.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.3",
+        "cisRef": "CIS 5.3",
+        "severity": "critical",
+        "title": "Dangerous Linux capabilities added (cap_add)",
+        "service": "web",
+        "line": 10,
+        "detail": "Service \"web\" adds dangerous capabilities: SYS_ADMIN, NET_ADMIN.",
+        "suggestion": "Remove dangerous capabilities such as ALL, SYS_ADMIN, NET_ADMIN, and SYS_PTRACE from `cap_add`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.3b",
+        "cisRef": "CIS 5.3",
+        "severity": "medium",
+        "title": "Linux capabilities not dropped (missing cap_drop: ALL)",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" does not drop all default capabilities with cap_drop: [ALL].",
+        "suggestion": "Add `cap_drop: [ALL]` and only re-enable specific non-privileged capabilities if needed.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.12",
+        "cisRef": "CIS 5.12",
+        "severity": "medium",
+        "title": "Container root filesystem is writable",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" lacks read_only: true.",
+        "suggestion": "Set `read_only: true` on the service and mount `tmpfs` for ephemeral writable directories like `/tmp`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.10",
+        "cisRef": "CIS 5.10",
+        "severity": "medium",
+        "title": "Missing memory resource limit",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" has no memory limit configured.",
+        "suggestion": "Configure `mem_limit` or `deploy.resources.limits.memory` to prevent memory exhaustion DoS.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.11",
+        "cisRef": "CIS 5.11",
+        "severity": "medium",
+        "title": "Missing CPU resource limit",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" has no CPU quota/limit configured.",
+        "suggestion": "Configure `cpus` or `deploy.resources.limits.cpus` to prevent CPU starvation of co-located services.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.25",
+        "cisRef": "CIS 5.25",
+        "severity": "high",
+        "title": "Privilege escalation not restricted (no-new-privileges)",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" does not enforce no-new-privileges:true in security_opt.",
+        "suggestion": "Add `security_opt: ['no-new-privileges:true']` to block setuid/setgid privilege escalation.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.2",
+        "cisRef": "CIS 5.2 / 4.1",
+        "severity": "high",
+        "title": "Service configured to run as root user",
+        "service": "web",
+        "line": 9,
+        "detail": "Service \"web\" explicitly sets user: \"root\".",
+        "suggestion": "Set `user` to a non-root UID:GID (e.g. `10001:10001`).",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.1",
+        "cisRef": "CIS 4.2",
+        "severity": "high",
+        "title": "Service image uses :latest or untagged image",
+        "service": "web",
+        "line": 4,
+        "detail": "Service \"web\" image \"nginx:latest\" uses :latest.",
+        "suggestion": "Pin the service `image` to an immutable version tag or SHA256 digest.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.13",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret in Compose environment",
+        "service": "web",
+        "line": 13,
+        "detail": "Service \"web\" contains hardcoded secret(s) in environment: JWT_SECRET.",
+        "suggestion": "Replace hardcoded secrets with `${ENV_VAR}` references, `.env` files excluded from VCS, or Docker secrets.",
+        "target": "compose"
+      }
+    ],
+    "afterSummary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "uplift": 93
+  },
+  {
+    "id": "f13f356c",
+    "timestamp": "2026-12-04T15:47:06.279Z",
+    "targetType": "dockerfile",
+    "targetName": "samples/Dockerfile.vuln",
+    "score": 9,
+    "beforeScore": 9,
+    "afterScore": 100,
+    "grade": "F",
+    "summary": {
+      "total": 14,
+      "critical": 4,
+      "high": 4,
+      "medium": 3,
+      "low": 3
+    },
+    "scanTimeMs": 6.13,
+    "remediated": true,
+    "remediationEngine": "rule-based-cis-engine",
+    "findings": [
+      {
+        "id": "CIS-4.1",
+        "cisRef": "CIS 4.1",
+        "severity": "high",
+        "title": "Container runs as root or lacks non-root USER",
+        "line": 9,
+        "detail": "Final USER instruction explicitly runs as privileged identity: \"USER root\".",
+        "suggestion": "Create a dedicated unprivileged user/group (e.g. groupadd/useradd or addgroup/adduser) and switch to it with USER in the final build stage.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.2",
+        "cisRef": "CIS 4.2",
+        "severity": "high",
+        "title": "Floating :latest or untagged base image",
+        "line": 1,
+        "detail": "Base image \"node:latest\" uses :latest.",
+        "suggestion": "Pin the base image in FROM to an immutable version tag (e.g. node:20.18-alpine) or a SHA256 digest.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.10",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret or credential in ENV/ARG",
+        "line": 2,
+        "detail": "Sensitive key detected in build/environment instruction: \"ARG API_KEY=sk-live-9876543210secret\".",
+        "suggestion": "Remove plaintext secrets from ENV and ARG; use Docker BuildKit --mount=type=secret or inject credentials securely at runtime.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.10",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret or credential in ENV/ARG",
+        "line": 3,
+        "detail": "Sensitive key detected in build/environment instruction: \"ENV DB_PASSWORD=SuperSecretPassword123!\".",
+        "suggestion": "Remove plaintext secrets from ENV and ARG; use Docker BuildKit --mount=type=secret or inject credentials securely at runtime.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.4",
+        "cisRef": "CIS 4.4 / Network",
+        "severity": "critical",
+        "title": "Risky administrative or unencrypted port exposed",
+        "line": 5,
+        "detail": "High-risk port(s) exposed (22): \"EXPOSE 22 3000\".",
+        "suggestion": "Do not expose SSH (22), Telnet (23), FTP (21), RDP (3389), or VNC (5900) inside containers; use docker exec or an external bastion.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.8",
+        "cisRef": "CIS 4.8",
+        "severity": "critical",
+        "title": "Remote script piped directly into shell",
+        "line": 6,
+        "detail": "RUN curl -k https://example.com/install.sh | sh",
+        "suggestion": "Avoid curl|sh or wget|bash; download artifacts, verify SHA256 checksums or GPG signatures, and then execute.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.9",
+        "cisRef": "CIS 4.9",
+        "severity": "medium",
+        "title": "ADD used instead of COPY",
+        "line": 4,
+        "detail": "ADD . /app",
+        "suggestion": "Replace ADD with COPY for local files and directories to prevent unexpected remote fetches or implicit archive extraction.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.6",
+        "cisRef": "CIS 4.6",
+        "severity": "medium",
+        "title": "Missing HEALTHCHECK instruction",
+        "line": 10,
+        "detail": "No active HEALTHCHECK instruction defined in Dockerfile.",
+        "suggestion": "Add a HEALTHCHECK instruction (e.g. HEALTHCHECK --interval=30s --timeout=5s CMD ...) so orchestrators can verify container liveness.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.7",
+        "cisRef": "CIS 4.7",
+        "severity": "low",
+        "title": "apt-get install missing --no-install-recommends or cache cleanup",
+        "line": 7,
+        "detail": "RUN apt-get update && apt-get install -y curl sudo",
+        "suggestion": "Use `apt-get install -y --no-install-recommends` and remove `/var/lib/apt/lists/*` in the same RUN layer to shrink image attack surface.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.11",
+        "cisRef": "CIS 4.11",
+        "severity": "high",
+        "title": "Overly permissive file permissions (chmod 777 / SUID)",
+        "line": 8,
+        "detail": "RUN chmod 777 /app",
+        "suggestion": "Apply least-privilege permissions (e.g. chmod 755 for executables, 644 for configs) and avoid world-writable or setuid bits.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.5",
+        "cisRef": "CIS 4.5",
+        "severity": "high",
+        "title": "TLS/SSL certificate verification disabled",
+        "line": 6,
+        "detail": "RUN curl -k https://example.com/install.sh | sh",
+        "suggestion": "Remove --insecure, -k, --no-check-certificate, or NODE_TLS_REJECT_UNAUTHORIZED=0 so downloads and API calls validate TLS certificates.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.12",
+        "cisRef": "CIS 4.12",
+        "severity": "medium",
+        "title": "sudo installed or executed inside container",
+        "line": 7,
+        "detail": "RUN apt-get update && apt-get install -y curl sudo",
+        "suggestion": "Do not install or use sudo inside containers; perform privileged build steps before switching to a non-root USER.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.13",
+        "cisRef": "CIS 4.13",
+        "severity": "low",
+        "title": "Missing explicit absolute WORKDIR",
+        "line": 1,
+        "detail": "No WORKDIR instruction found in Dockerfile.",
+        "suggestion": "Set an explicit absolute WORKDIR (e.g. WORKDIR /app) rather than relying on the root directory or relative paths.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.14",
+        "cisRef": "CIS 4.14",
+        "severity": "low",
+        "title": "Shell form used in CMD or ENTRYPOINT",
+        "line": 10,
+        "detail": "CMD node server.js",
+        "suggestion": "Prefer JSON exec form (e.g. CMD [\"node\", \"server.js\"]) so PID 1 receives OS signals like SIGTERM cleanly.",
+        "target": "dockerfile"
+      }
+    ],
+    "afterSummary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "uplift": 91
+  },
+  {
+    "id": "d2a15e82",
+    "timestamp": "2026-12-04T15:42:55.803Z",
+    "targetType": "compose",
+    "targetName": "docker-compose.yml",
+    "score": 45,
+    "beforeScore": 45,
+    "afterScore": null,
+    "grade": "D",
+    "summary": {
+      "total": 6,
+      "critical": 0,
+      "high": 2,
+      "medium": 4,
+      "low": 0
+    },
+    "scanTimeMs": 0.63,
+    "remediated": false,
+    "remediationEngine": null,
+    "findings": [
+      {
+        "id": "CIS-5.3b",
+        "cisRef": "CIS 5.3",
+        "severity": "medium",
+        "title": "Linux capabilities not dropped (missing cap_drop: ALL)",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not drop all default capabilities with cap_drop: [ALL].",
+        "suggestion": "Add `cap_drop: [ALL]` and only re-enable specific non-privileged capabilities if needed.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.12",
+        "cisRef": "CIS 5.12",
+        "severity": "medium",
+        "title": "Container root filesystem is writable",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" lacks read_only: true.",
+        "suggestion": "Set `read_only: true` on the service and mount `tmpfs` for ephemeral writable directories like `/tmp`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.10",
+        "cisRef": "CIS 5.10",
+        "severity": "medium",
+        "title": "Missing memory resource limit",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" has no memory limit configured.",
+        "suggestion": "Configure `mem_limit` or `deploy.resources.limits.memory` to prevent memory exhaustion DoS.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.11",
+        "cisRef": "CIS 5.11",
+        "severity": "medium",
+        "title": "Missing CPU resource limit",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" has no CPU quota/limit configured.",
+        "suggestion": "Configure `cpus` or `deploy.resources.limits.cpus` to prevent CPU starvation of co-located services.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.25",
+        "cisRef": "CIS 5.25",
+        "severity": "high",
+        "title": "Privilege escalation not restricted (no-new-privileges)",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not enforce no-new-privileges:true in security_opt.",
+        "suggestion": "Add `security_opt: ['no-new-privileges:true']` to block setuid/setgid privilege escalation.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.2",
+        "cisRef": "CIS 5.2 / 4.1",
+        "severity": "high",
+        "title": "Service configured to run as root user",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not explicitly set a non-root user.",
+        "suggestion": "Set `user` to a non-root UID:GID (e.g. `10001:10001`).",
+        "target": "compose"
+      }
+    ]
+  },
+  {
+    "id": "95136bf4",
+    "timestamp": "2026-12-04T15:42:55.755Z",
+    "targetType": "compose",
+    "targetName": "samples/docker-compose.vuln.yml",
+    "score": 7,
+    "beforeScore": 7,
+    "afterScore": 100,
+    "grade": "F",
+    "summary": {
+      "total": 14,
+      "critical": 4,
+      "high": 6,
+      "medium": 4,
+      "low": 0
+    },
+    "scanTimeMs": 12.8,
+    "remediated": true,
+    "remediationEngine": "rule-based-cis-engine",
+    "findings": [
+      {
+        "id": "CIS-5.4",
+        "cisRef": "CIS 5.4",
+        "severity": "critical",
+        "title": "Privileged container mode enabled",
+        "service": "web",
+        "line": 5,
+        "detail": "Service \"web\" sets privileged: true, granting full host kernel access.",
+        "suggestion": "Remove `privileged: true` and grant only minimal, explicit Linux capabilities if strictly required.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.31",
+        "cisRef": "CIS 5.31",
+        "severity": "critical",
+        "title": "Docker socket mounted inside container",
+        "service": "web",
+        "line": 16,
+        "detail": "Service \"web\" mounts Docker socket (/var/run/docker.sock:/var/run/docker.sock).",
+        "suggestion": "Remove `/var/run/docker.sock` volume mount; exposing the Docker socket enables trivial container escape and root host takeover.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.9",
+        "cisRef": "CIS 5.9",
+        "severity": "high",
+        "title": "Host network namespace shared (network_mode: host)",
+        "service": "web",
+        "line": 6,
+        "detail": "Service \"web\" uses network_mode: host, bypassing container network isolation.",
+        "suggestion": "Remove `network_mode: host` and use isolated user-defined bridge networks with explicit port mappings.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.15",
+        "cisRef": "CIS 5.15",
+        "severity": "high",
+        "title": "Host PID namespace shared (pid: host)",
+        "service": "web",
+        "line": 7,
+        "detail": "Service \"web\" sets pid: host.",
+        "suggestion": "Remove `pid: host` so container processes cannot inspect or signal processes running on the host.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.16",
+        "cisRef": "CIS 5.16",
+        "severity": "high",
+        "title": "Host IPC namespace shared (ipc: host)",
+        "service": "web",
+        "line": 8,
+        "detail": "Service \"web\" sets ipc: host.",
+        "suggestion": "Remove `ipc: host` to isolate shared memory segments from the host.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.3",
+        "cisRef": "CIS 5.3",
+        "severity": "critical",
+        "title": "Dangerous Linux capabilities added (cap_add)",
+        "service": "web",
+        "line": 10,
+        "detail": "Service \"web\" adds dangerous capabilities: SYS_ADMIN, NET_ADMIN.",
+        "suggestion": "Remove dangerous capabilities such as ALL, SYS_ADMIN, NET_ADMIN, and SYS_PTRACE from `cap_add`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.3b",
+        "cisRef": "CIS 5.3",
+        "severity": "medium",
+        "title": "Linux capabilities not dropped (missing cap_drop: ALL)",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" does not drop all default capabilities with cap_drop: [ALL].",
+        "suggestion": "Add `cap_drop: [ALL]` and only re-enable specific non-privileged capabilities if needed.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.12",
+        "cisRef": "CIS 5.12",
+        "severity": "medium",
+        "title": "Container root filesystem is writable",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" lacks read_only: true.",
+        "suggestion": "Set `read_only: true` on the service and mount `tmpfs` for ephemeral writable directories like `/tmp`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.10",
+        "cisRef": "CIS 5.10",
+        "severity": "medium",
+        "title": "Missing memory resource limit",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" has no memory limit configured.",
+        "suggestion": "Configure `mem_limit` or `deploy.resources.limits.memory` to prevent memory exhaustion DoS.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.11",
+        "cisRef": "CIS 5.11",
+        "severity": "medium",
+        "title": "Missing CPU resource limit",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" has no CPU quota/limit configured.",
+        "suggestion": "Configure `cpus` or `deploy.resources.limits.cpus` to prevent CPU starvation of co-located services.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.25",
+        "cisRef": "CIS 5.25",
+        "severity": "high",
+        "title": "Privilege escalation not restricted (no-new-privileges)",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" does not enforce no-new-privileges:true in security_opt.",
+        "suggestion": "Add `security_opt: ['no-new-privileges:true']` to block setuid/setgid privilege escalation.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.2",
+        "cisRef": "CIS 5.2 / 4.1",
+        "severity": "high",
+        "title": "Service configured to run as root user",
+        "service": "web",
+        "line": 9,
+        "detail": "Service \"web\" explicitly sets user: \"root\".",
+        "suggestion": "Set `user` to a non-root UID:GID (e.g. `10001:10001`).",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.1",
+        "cisRef": "CIS 4.2",
+        "severity": "high",
+        "title": "Service image uses :latest or untagged image",
+        "service": "web",
+        "line": 4,
+        "detail": "Service \"web\" image \"nginx:latest\" uses :latest.",
+        "suggestion": "Pin the service `image` to an immutable version tag or SHA256 digest.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.13",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret in Compose environment",
+        "service": "web",
+        "line": 13,
+        "detail": "Service \"web\" contains hardcoded secret(s) in environment: JWT_SECRET.",
+        "suggestion": "Replace hardcoded secrets with `${ENV_VAR}` references, `.env` files excluded from VCS, or Docker secrets.",
+        "target": "compose"
+      }
+    ],
+    "afterSummary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "uplift": 93
+  },
+  {
+    "id": "34bbbaab",
+    "timestamp": "2026-12-04T15:42:55.731Z",
+    "targetType": "dockerfile",
+    "targetName": "samples/Dockerfile.vuln",
+    "score": 9,
+    "beforeScore": 9,
+    "afterScore": 100,
+    "grade": "F",
+    "summary": {
+      "total": 14,
+      "critical": 4,
+      "high": 4,
+      "medium": 3,
+      "low": 3
+    },
+    "scanTimeMs": 4.04,
+    "remediated": true,
+    "remediationEngine": "rule-based-cis-engine",
+    "findings": [
+      {
+        "id": "CIS-4.1",
+        "cisRef": "CIS 4.1",
+        "severity": "high",
+        "title": "Container runs as root or lacks non-root USER",
+        "line": 9,
+        "detail": "Final USER instruction explicitly runs as privileged identity: \"USER root\".",
+        "suggestion": "Create a dedicated unprivileged user/group (e.g. groupadd/useradd or addgroup/adduser) and switch to it with USER in the final build stage.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.2",
+        "cisRef": "CIS 4.2",
+        "severity": "high",
+        "title": "Floating :latest or untagged base image",
+        "line": 1,
+        "detail": "Base image \"node:latest\" uses :latest.",
+        "suggestion": "Pin the base image in FROM to an immutable version tag (e.g. node:20.18-alpine) or a SHA256 digest.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.10",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret or credential in ENV/ARG",
+        "line": 2,
+        "detail": "Sensitive key detected in build/environment instruction: \"ARG API_KEY=sk-live-9876543210secret\".",
+        "suggestion": "Remove plaintext secrets from ENV and ARG; use Docker BuildKit --mount=type=secret or inject credentials securely at runtime.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.10",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret or credential in ENV/ARG",
+        "line": 3,
+        "detail": "Sensitive key detected in build/environment instruction: \"ENV DB_PASSWORD=SuperSecretPassword123!\".",
+        "suggestion": "Remove plaintext secrets from ENV and ARG; use Docker BuildKit --mount=type=secret or inject credentials securely at runtime.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.4",
+        "cisRef": "CIS 4.4 / Network",
+        "severity": "critical",
+        "title": "Risky administrative or unencrypted port exposed",
+        "line": 5,
+        "detail": "High-risk port(s) exposed (22): \"EXPOSE 22 3000\".",
+        "suggestion": "Do not expose SSH (22), Telnet (23), FTP (21), RDP (3389), or VNC (5900) inside containers; use docker exec or an external bastion.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.8",
+        "cisRef": "CIS 4.8",
+        "severity": "critical",
+        "title": "Remote script piped directly into shell",
+        "line": 6,
+        "detail": "RUN curl -k https://example.com/install.sh | sh",
+        "suggestion": "Avoid curl|sh or wget|bash; download artifacts, verify SHA256 checksums or GPG signatures, and then execute.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.9",
+        "cisRef": "CIS 4.9",
+        "severity": "medium",
+        "title": "ADD used instead of COPY",
+        "line": 4,
+        "detail": "ADD . /app",
+        "suggestion": "Replace ADD with COPY for local files and directories to prevent unexpected remote fetches or implicit archive extraction.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.6",
+        "cisRef": "CIS 4.6",
+        "severity": "medium",
+        "title": "Missing HEALTHCHECK instruction",
+        "line": 10,
+        "detail": "No active HEALTHCHECK instruction defined in Dockerfile.",
+        "suggestion": "Add a HEALTHCHECK instruction (e.g. HEALTHCHECK --interval=30s --timeout=5s CMD ...) so orchestrators can verify container liveness.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.7",
+        "cisRef": "CIS 4.7",
+        "severity": "low",
+        "title": "apt-get install missing --no-install-recommends or cache cleanup",
+        "line": 7,
+        "detail": "RUN apt-get update && apt-get install -y curl sudo",
+        "suggestion": "Use `apt-get install -y --no-install-recommends` and remove `/var/lib/apt/lists/*` in the same RUN layer to shrink image attack surface.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.11",
+        "cisRef": "CIS 4.11",
+        "severity": "high",
+        "title": "Overly permissive file permissions (chmod 777 / SUID)",
+        "line": 8,
+        "detail": "RUN chmod 777 /app",
+        "suggestion": "Apply least-privilege permissions (e.g. chmod 755 for executables, 644 for configs) and avoid world-writable or setuid bits.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.5",
+        "cisRef": "CIS 4.5",
+        "severity": "high",
+        "title": "TLS/SSL certificate verification disabled",
+        "line": 6,
+        "detail": "RUN curl -k https://example.com/install.sh | sh",
+        "suggestion": "Remove --insecure, -k, --no-check-certificate, or NODE_TLS_REJECT_UNAUTHORIZED=0 so downloads and API calls validate TLS certificates.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.12",
+        "cisRef": "CIS 4.12",
+        "severity": "medium",
+        "title": "sudo installed or executed inside container",
+        "line": 7,
+        "detail": "RUN apt-get update && apt-get install -y curl sudo",
+        "suggestion": "Do not install or use sudo inside containers; perform privileged build steps before switching to a non-root USER.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.13",
+        "cisRef": "CIS 4.13",
+        "severity": "low",
+        "title": "Missing explicit absolute WORKDIR",
+        "line": 1,
+        "detail": "No WORKDIR instruction found in Dockerfile.",
+        "suggestion": "Set an explicit absolute WORKDIR (e.g. WORKDIR /app) rather than relying on the root directory or relative paths.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.14",
+        "cisRef": "CIS 4.14",
+        "severity": "low",
+        "title": "Shell form used in CMD or ENTRYPOINT",
+        "line": 10,
+        "detail": "CMD node server.js",
+        "suggestion": "Prefer JSON exec form (e.g. CMD [\"node\", \"server.js\"]) so PID 1 receives OS signals like SIGTERM cleanly.",
+        "target": "dockerfile"
+      }
+    ],
+    "afterSummary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "uplift": 91
+  },
+  {
+    "id": "d00ab702",
+    "timestamp": "2026-12-04T15:42:26.263Z",
+    "targetType": "compose",
+    "targetName": "docker-compose.yml",
+    "score": 45,
+    "beforeScore": 45,
+    "afterScore": null,
+    "grade": "D",
+    "summary": {
+      "total": 6,
+      "critical": 0,
+      "high": 2,
+      "medium": 4,
+      "low": 0
+    },
+    "scanTimeMs": 0.64,
+    "remediated": false,
+    "remediationEngine": null,
+    "findings": [
+      {
+        "id": "CIS-5.3b",
+        "cisRef": "CIS 5.3",
+        "severity": "medium",
+        "title": "Linux capabilities not dropped (missing cap_drop: ALL)",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not drop all default capabilities with cap_drop: [ALL].",
+        "suggestion": "Add `cap_drop: [ALL]` and only re-enable specific non-privileged capabilities if needed.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.12",
+        "cisRef": "CIS 5.12",
+        "severity": "medium",
+        "title": "Container root filesystem is writable",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" lacks read_only: true.",
+        "suggestion": "Set `read_only: true` on the service and mount `tmpfs` for ephemeral writable directories like `/tmp`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.10",
+        "cisRef": "CIS 5.10",
+        "severity": "medium",
+        "title": "Missing memory resource limit",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" has no memory limit configured.",
+        "suggestion": "Configure `mem_limit` or `deploy.resources.limits.memory` to prevent memory exhaustion DoS.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.11",
+        "cisRef": "CIS 5.11",
+        "severity": "medium",
+        "title": "Missing CPU resource limit",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" has no CPU quota/limit configured.",
+        "suggestion": "Configure `cpus` or `deploy.resources.limits.cpus` to prevent CPU starvation of co-located services.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.25",
+        "cisRef": "CIS 5.25",
+        "severity": "high",
+        "title": "Privilege escalation not restricted (no-new-privileges)",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not enforce no-new-privileges:true in security_opt.",
+        "suggestion": "Add `security_opt: ['no-new-privileges:true']` to block setuid/setgid privilege escalation.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.2",
+        "cisRef": "CIS 5.2 / 4.1",
+        "severity": "high",
+        "title": "Service configured to run as root user",
+        "service": "api",
+        "line": 2,
+        "detail": "Service \"api\" does not explicitly set a non-root user.",
+        "suggestion": "Set `user` to a non-root UID:GID (e.g. `10001:10001`).",
+        "target": "compose"
+      }
+    ]
+  },
+  {
+    "id": "074c802f",
+    "timestamp": "2026-12-04T15:42:26.222Z",
+    "targetType": "compose",
+    "targetName": "samples/docker-compose.vuln.yml",
+    "score": 7,
+    "beforeScore": 7,
+    "afterScore": 100,
+    "grade": "F",
+    "summary": {
+      "total": 14,
+      "critical": 4,
+      "high": 6,
+      "medium": 4,
+      "low": 0
+    },
+    "scanTimeMs": 11.05,
+    "remediated": true,
+    "remediationEngine": "rule-based-cis-engine",
+    "findings": [
+      {
+        "id": "CIS-5.4",
+        "cisRef": "CIS 5.4",
+        "severity": "critical",
+        "title": "Privileged container mode enabled",
+        "service": "web",
+        "line": 5,
+        "detail": "Service \"web\" sets privileged: true, granting full host kernel access.",
+        "suggestion": "Remove `privileged: true` and grant only minimal, explicit Linux capabilities if strictly required.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.31",
+        "cisRef": "CIS 5.31",
+        "severity": "critical",
+        "title": "Docker socket mounted inside container",
+        "service": "web",
+        "line": 16,
+        "detail": "Service \"web\" mounts Docker socket (/var/run/docker.sock:/var/run/docker.sock).",
+        "suggestion": "Remove `/var/run/docker.sock` volume mount; exposing the Docker socket enables trivial container escape and root host takeover.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.9",
+        "cisRef": "CIS 5.9",
+        "severity": "high",
+        "title": "Host network namespace shared (network_mode: host)",
+        "service": "web",
+        "line": 6,
+        "detail": "Service \"web\" uses network_mode: host, bypassing container network isolation.",
+        "suggestion": "Remove `network_mode: host` and use isolated user-defined bridge networks with explicit port mappings.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.15",
+        "cisRef": "CIS 5.15",
+        "severity": "high",
+        "title": "Host PID namespace shared (pid: host)",
+        "service": "web",
+        "line": 7,
+        "detail": "Service \"web\" sets pid: host.",
+        "suggestion": "Remove `pid: host` so container processes cannot inspect or signal processes running on the host.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.16",
+        "cisRef": "CIS 5.16",
+        "severity": "high",
+        "title": "Host IPC namespace shared (ipc: host)",
+        "service": "web",
+        "line": 8,
+        "detail": "Service \"web\" sets ipc: host.",
+        "suggestion": "Remove `ipc: host` to isolate shared memory segments from the host.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.3",
+        "cisRef": "CIS 5.3",
+        "severity": "critical",
+        "title": "Dangerous Linux capabilities added (cap_add)",
+        "service": "web",
+        "line": 10,
+        "detail": "Service \"web\" adds dangerous capabilities: SYS_ADMIN, NET_ADMIN.",
+        "suggestion": "Remove dangerous capabilities such as ALL, SYS_ADMIN, NET_ADMIN, and SYS_PTRACE from `cap_add`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.3b",
+        "cisRef": "CIS 5.3",
+        "severity": "medium",
+        "title": "Linux capabilities not dropped (missing cap_drop: ALL)",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" does not drop all default capabilities with cap_drop: [ALL].",
+        "suggestion": "Add `cap_drop: [ALL]` and only re-enable specific non-privileged capabilities if needed.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.12",
+        "cisRef": "CIS 5.12",
+        "severity": "medium",
+        "title": "Container root filesystem is writable",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" lacks read_only: true.",
+        "suggestion": "Set `read_only: true` on the service and mount `tmpfs` for ephemeral writable directories like `/tmp`.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.10",
+        "cisRef": "CIS 5.10",
+        "severity": "medium",
+        "title": "Missing memory resource limit",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" has no memory limit configured.",
+        "suggestion": "Configure `mem_limit` or `deploy.resources.limits.memory` to prevent memory exhaustion DoS.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.11",
+        "cisRef": "CIS 5.11",
+        "severity": "medium",
+        "title": "Missing CPU resource limit",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" has no CPU quota/limit configured.",
+        "suggestion": "Configure `cpus` or `deploy.resources.limits.cpus` to prevent CPU starvation of co-located services.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.25",
+        "cisRef": "CIS 5.25",
+        "severity": "high",
+        "title": "Privilege escalation not restricted (no-new-privileges)",
+        "service": "web",
+        "line": 3,
+        "detail": "Service \"web\" does not enforce no-new-privileges:true in security_opt.",
+        "suggestion": "Add `security_opt: ['no-new-privileges:true']` to block setuid/setgid privilege escalation.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.2",
+        "cisRef": "CIS 5.2 / 4.1",
+        "severity": "high",
+        "title": "Service configured to run as root user",
+        "service": "web",
+        "line": 9,
+        "detail": "Service \"web\" explicitly sets user: \"root\".",
+        "suggestion": "Set `user` to a non-root UID:GID (e.g. `10001:10001`).",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.1",
+        "cisRef": "CIS 4.2",
+        "severity": "high",
+        "title": "Service image uses :latest or untagged image",
+        "service": "web",
+        "line": 4,
+        "detail": "Service \"web\" image \"nginx:latest\" uses :latest.",
+        "suggestion": "Pin the service `image` to an immutable version tag or SHA256 digest.",
+        "target": "compose"
+      },
+      {
+        "id": "CIS-5.13",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret in Compose environment",
+        "service": "web",
+        "line": 13,
+        "detail": "Service \"web\" contains hardcoded secret(s) in environment: JWT_SECRET.",
+        "suggestion": "Replace hardcoded secrets with `${ENV_VAR}` references, `.env` files excluded from VCS, or Docker secrets.",
+        "target": "compose"
+      }
+    ],
+    "afterSummary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "uplift": 93
+  },
+  {
+    "id": "d6d4fa51",
+    "timestamp": "2026-12-04T15:42:26.200Z",
+    "targetType": "dockerfile",
+    "targetName": "samples/Dockerfile.vuln",
+    "score": 9,
+    "beforeScore": 9,
+    "afterScore": 100,
+    "grade": "F",
+    "summary": {
+      "total": 14,
+      "critical": 4,
+      "high": 4,
+      "medium": 3,
+      "low": 3
+    },
+    "scanTimeMs": 6.26,
+    "remediated": true,
+    "remediationEngine": "rule-based-cis-engine",
+    "findings": [
+      {
+        "id": "CIS-4.1",
+        "cisRef": "CIS 4.1",
+        "severity": "high",
+        "title": "Container runs as root or lacks non-root USER",
+        "line": 9,
+        "detail": "Final USER instruction explicitly runs as privileged identity: \"USER root\".",
+        "suggestion": "Create a dedicated unprivileged user/group (e.g. groupadd/useradd or addgroup/adduser) and switch to it with USER in the final build stage.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.2",
+        "cisRef": "CIS 4.2",
+        "severity": "high",
+        "title": "Floating :latest or untagged base image",
+        "line": 1,
+        "detail": "Base image \"node:latest\" uses :latest.",
+        "suggestion": "Pin the base image in FROM to an immutable version tag (e.g. node:20.18-alpine) or a SHA256 digest.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.10",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret or credential in ENV/ARG",
+        "line": 2,
+        "detail": "Sensitive key detected in build/environment instruction: \"ARG API_KEY=sk-live-9876543210secret\".",
+        "suggestion": "Remove plaintext secrets from ENV and ARG; use Docker BuildKit --mount=type=secret or inject credentials securely at runtime.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.10",
+        "cisRef": "CIS 4.10",
+        "severity": "critical",
+        "title": "Hardcoded secret or credential in ENV/ARG",
+        "line": 3,
+        "detail": "Sensitive key detected in build/environment instruction: \"ENV DB_PASSWORD=SuperSecretPassword123!\".",
+        "suggestion": "Remove plaintext secrets from ENV and ARG; use Docker BuildKit --mount=type=secret or inject credentials securely at runtime.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.4",
+        "cisRef": "CIS 4.4 / Network",
+        "severity": "critical",
+        "title": "Risky administrative or unencrypted port exposed",
+        "line": 5,
+        "detail": "High-risk port(s) exposed (22): \"EXPOSE 22 3000\".",
+        "suggestion": "Do not expose SSH (22), Telnet (23), FTP (21), RDP (3389), or VNC (5900) inside containers; use docker exec or an external bastion.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.8",
+        "cisRef": "CIS 4.8",
+        "severity": "critical",
+        "title": "Remote script piped directly into shell",
+        "line": 6,
+        "detail": "RUN curl -k https://example.com/install.sh | sh",
+        "suggestion": "Avoid curl|sh or wget|bash; download artifacts, verify SHA256 checksums or GPG signatures, and then execute.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.9",
+        "cisRef": "CIS 4.9",
+        "severity": "medium",
+        "title": "ADD used instead of COPY",
+        "line": 4,
+        "detail": "ADD . /app",
+        "suggestion": "Replace ADD with COPY for local files and directories to prevent unexpected remote fetches or implicit archive extraction.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.6",
+        "cisRef": "CIS 4.6",
+        "severity": "medium",
+        "title": "Missing HEALTHCHECK instruction",
+        "line": 10,
+        "detail": "No active HEALTHCHECK instruction defined in Dockerfile.",
+        "suggestion": "Add a HEALTHCHECK instruction (e.g. HEALTHCHECK --interval=30s --timeout=5s CMD ...) so orchestrators can verify container liveness.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.7",
+        "cisRef": "CIS 4.7",
+        "severity": "low",
+        "title": "apt-get install missing --no-install-recommends or cache cleanup",
+        "line": 7,
+        "detail": "RUN apt-get update && apt-get install -y curl sudo",
+        "suggestion": "Use `apt-get install -y --no-install-recommends` and remove `/var/lib/apt/lists/*` in the same RUN layer to shrink image attack surface.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.11",
+        "cisRef": "CIS 4.11",
+        "severity": "high",
+        "title": "Overly permissive file permissions (chmod 777 / SUID)",
+        "line": 8,
+        "detail": "RUN chmod 777 /app",
+        "suggestion": "Apply least-privilege permissions (e.g. chmod 755 for executables, 644 for configs) and avoid world-writable or setuid bits.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.5",
+        "cisRef": "CIS 4.5",
+        "severity": "high",
+        "title": "TLS/SSL certificate verification disabled",
+        "line": 6,
+        "detail": "RUN curl -k https://example.com/install.sh | sh",
+        "suggestion": "Remove --insecure, -k, --no-check-certificate, or NODE_TLS_REJECT_UNAUTHORIZED=0 so downloads and API calls validate TLS certificates.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.12",
+        "cisRef": "CIS 4.12",
+        "severity": "medium",
+        "title": "sudo installed or executed inside container",
+        "line": 7,
+        "detail": "RUN apt-get update && apt-get install -y curl sudo",
+        "suggestion": "Do not install or use sudo inside containers; perform privileged build steps before switching to a non-root USER.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.13",
+        "cisRef": "CIS 4.13",
+        "severity": "low",
+        "title": "Missing explicit absolute WORKDIR",
+        "line": 1,
+        "detail": "No WORKDIR instruction found in Dockerfile.",
+        "suggestion": "Set an explicit absolute WORKDIR (e.g. WORKDIR /app) rather than relying on the root directory or relative paths.",
+        "target": "dockerfile"
+      },
+      {
+        "id": "CIS-4.14",
+        "cisRef": "CIS 4.14",
+        "severity": "low",
+        "title": "Shell form used in CMD or ENTRYPOINT",
+        "line": 10,
+        "detail": "CMD node server.js",
+        "suggestion": "Prefer JSON exec form (e.g. CMD [\"node\", \"server.js\"]) so PID 1 receives OS signals like SIGTERM cleanly.",
+        "target": "dockerfile"
+      }
+    ],
+    "afterSummary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "uplift": 91
+  }
+]
